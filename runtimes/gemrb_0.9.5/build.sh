@@ -76,7 +76,7 @@ cp -L "$P/openal/lib/libopenal.so.1" "$PORT/libs/"
 
 cd "$BUILD"
 # SDL draws everything (OPENGL_BACKEND=None): GemRB's own OpenGL ES can't start on real OpenGL ES, in 0.9.5 or in master (2026-12)
-cmake -S "$SRC/gemrb" -B gemrb -G Ninja -DCMAKE_INSTALL_PREFIX="$BUILD/out" -DLAYOUT=home \
+cmake -S "$SRC/gemrb" -B gemrb -G Ninja -DCMAKE_INSTALL_PREFIX="$BUILD/out" -DCMAKE_SKIP_RPATH=ON -DLAYOUT=home \
   -DSDL_BACKEND=SDL2 -DOPENGL_BACKEND=None -DDISABLE_VIDEOCORE=1 -DDISABLE_WERROR=1 -DUSE_LIBVLC=OFF -DUSE_SDLMIXER=OFF \
   -DPython_INCLUDE_DIR="$P/python/include" -DPython_LIBRARY="$P/python/lib/libpython3.9.so" \
   -DIconv_IS_BUILT_IN=FALSE -DIconv_INCLUDE_DIR="$P/include" -DIconv_LIBRARY="$P/lib/libiconv.a" \
