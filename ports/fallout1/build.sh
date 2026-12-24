@@ -3,7 +3,8 @@
 # zlib goes inside the game, so the firmware's own is neither needed nor replaced
 cp "$BOATYARD_SYSROOT/usr/lib/$BOATYARD_TRIPLET/libz.a" "$BOATYARD_PREFIX/lib/"
 
-cmake -S "$SRC/fallout1-ce" -B "$BUILD/fallout1-ce" -G Ninja
+cmake -S "$SRC/fallout1-ce" -B "$BUILD/fallout1-ce" -G Ninja \
+  -DFETCHCONTENT_SOURCE_DIR_ADECODE="$SRC/adecode" -DFETCHCONTENT_SOURCE_DIR_FPATTERN="$SRC/fpattern"
 cmake --build "$BUILD/fallout1-ce"
 $STRIP -o "$PORT/fallout-ce.$ARCH" "$BUILD/fallout1-ce/fallout-ce"
 

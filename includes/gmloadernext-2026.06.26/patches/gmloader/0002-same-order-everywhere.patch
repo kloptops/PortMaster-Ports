@@ -1,0 +1,13 @@
+diff --git a/scripts/generate_libc.py b/scripts/generate_libc.py
+index d81cbe0..b3b16d9 100644
+--- a/scripts/generate_libc.py
++++ b/scripts/generate_libc.py
+@@ -251,7 +251,7 @@ if __name__ == '__main__':
+         if l not in symtab:
+             symtab_excluded.append(l[:-1])
+ 
+-    for i in glob.glob("thunks/libc/*.cpp"):
++    for i in sorted(glob.glob("thunks/libc/*.cpp")):  # the same order on every computer: __strncat_chk is in two of them
+         # Ignore the table source
+         if "libc_table.cpp" in i:
+             continue
