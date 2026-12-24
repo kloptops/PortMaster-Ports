@@ -7,7 +7,8 @@ The whole ports, recipes included. PortMaster lists them from [PortMaster-Core](
 
 ```
 ports/mygame/        a port: its script, what PortMaster shows, and mygame/ with the game
-runtimes/NAME/       a runtime: something several ports share
+runtimes/NAME/       a runtime: something several ports share, installed once on the device
+includes/NAME-VER/   an include: something ports carry their own copy of, like gmloader, built once
 port                 ./port shows what it can do
 ```
 
@@ -21,5 +22,6 @@ port                 ./port shows what it can do
 | `ports/fallout1`, `ports/fallout2` | Fallout 1 and 2, on their Community Edition engines | yes, see `build.sh` |
 | `ports/baldursgate`, `baldursgate2`, `icewinddale`, `planescapetorment` | The Infinity Engine games, on GemRB | they use the runtime |
 | `runtimes/gemrb_0.9.5` | GemRB with Python, OpenAL and the on-screen keyboard | yes |
+| `includes/gmloadernext-2026.06.26` | gmloader-next, for GameMaker games | yes, except Android's own libraries |
 
 No game data is in this repo: players bring their own copy.

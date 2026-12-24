@@ -1,0 +1,7 @@
+glibc = "2.31"  # so it runs on older firmware too
+packages = ["libzip-dev"]  # for its zipconf.h; the library itself is compiled in
+tools = ["python3-clang", "libclang1"]  # it reads the C headers to make its list of functions
+
+[source.gmloader]
+git = "https://github.com/JohnnyonFlame/gmloader-next.git"
+rev = "522d964025e8ecb739c5aeb0f57afaf6f7927849"  # 2026-06-26
