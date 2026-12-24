@@ -1,0 +1,42 @@
+{
+  "version": 4,
+  "name": "fallout2.zip",
+  "items": [
+    "Fallout 2.sh",
+    "fallout2"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Fallout 2",
+    "porter": [
+      "Orson",
+      "kloptops"
+    ],
+    "desc": "Eighty years after the Vault Dweller, their grandchild leaves a dying village to find the Garden of Eden Creation Kit in a far bigger, stranger wasteland.\n\nRuns on Fallout 2 Community Edition.",
+    "desc_md": "Eighty years after the Vault Dweller, their grandchild leaves a dying village to find the Garden of Eden Creation Kit in a far bigger, stranger wasteland.\n\nRuns on [Fallout 2 Community Edition](https://github.com/fallout2-ce/fallout2-ce).",
+    "inst": "Buy Fallout 2 on GOG, download the offline installer for Windows (setup_fallout2_...exe) and copy it to ports/fallout2. It's unpacked on the first start. Or copy master.dat, critter.dat, patch000.dat, data and sound there from an installed game.",
+    "inst_md": "Buy Fallout 2 on GOG, download the offline installer for Windows (setup_fallout2_...exe) and copy it to `ports/fallout2`. It's unpacked on the first start. Or copy `master.dat`, `critter.dat`, `patch000.dat`, `data` and `sound` there from an installed game.",
+    "genres": [
+      "rpg",
+      "strategy"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": false,
+    "runtime": [],
+    "store": [
+      {
+        "name": "GOG",
+        "gameurl": "https://www.gog.com/en/game/fallout_2",
+        "developerurl": ""
+      }
+    ],
+    "availability": "paid",
+    "reqs": [],
+    "arch": [
+      "aarch64",
+      "x86_64"
+    ],
+    "min_glibc": "2.29"
+  }
+}

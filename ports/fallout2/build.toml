@@ -1,0 +1,9 @@
+glibc = "2.31"  # so it runs on older firmware too
+
+[source.fallout2-ce]
+git = "https://github.com/fallout2-ce/fallout2-ce.git"
+rev = "2f41bc85abbafc53e336c3ae5c1c563cedd6bfd1"  # 2026-12-21
+
+[source.omniosk]
+git = "https://github.com/binarycounter/OmniOSK.git"
+rev = "969a5726454fd6a5055d35a6cc5bc5b8536e2413"  # 2026-08-08

@@ -1,0 +1,12 @@
+# Makes a test zip of every port that changed, each with its own link on the Releases page.
+# There's nothing to change here: the work is done by PortMaster-Core's copy, which is kept up to date for you.
+name: Test zips
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: build}
+jobs:
+  ports:
+    uses: kloptops/PortMaster-Core/.github/workflows/ports-repo.yml@main

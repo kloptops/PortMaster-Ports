@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""./port: start, check, share and send ports. Run it with nothing after it to see what it can do.
+It gets PortMaster's tools into .work/core and keeps them up to date by itself."""
+import os
+import pathlib
+import subprocess
+import sys
+import time
+
+if sys.version_info < (3, 8):
+    sys.exit("This needs Python 3.8 or newer: https://python.org")
+HERE = pathlib.Path(__file__).resolve().parent
+CORE = pathlib.Path(os.environ.get("PORTMASTER_CORE") or HERE / ".work" / "core")
+URL = "https://github.com/kloptops/PortMaster-Core.git"
+
+
+def git(*a):
+    try:
+        return subprocess.run(["git", *map(str, a)], capture_output=True, text=True)
+    except FileNotFoundError:
+        sys.exit("This needs git: https://git-scm.com")
+
+
+if not os.environ.get("PORTMASTER_CORE"):
+    seen = CORE / ".git" / "seen"
+    if not (CORE / "tools").is_dir():
+        print("Getting PortMaster's tools...", file=sys.stderr)
+        done = git("clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout", URL, CORE)
+        if done.returncode:
+            sys.exit("Couldn't get PortMaster's tools:\n" + done.stderr)
+        # the tools, and just enough of every port to know which names are taken
+        git("-C", CORE, "sparse-checkout", "set", "--no-cone", "/tools/", "/ports/*/port.json", "/runtimes/*/runtime.json")
+        git("-C", CORE, "checkout", "-q")
+        seen.touch()
+    elif not seen.exists() or time.time() - seen.stat().st_mtime > 6 * 3600 or sys.argv[1:2] == ["pull"]:
+        if not git("-C", CORE, "fetch", "-q", "--depth", "1", "origin", "main").returncode:
+            git("-C", CORE, "reset", "-q", "--hard", "origin/main")
+            seen.touch()
+os.environ["PORTS_REPO"] = str(HERE)
+sys.path.insert(0, str(CORE / "tools"))
+sys.dont_write_bytecode = True
+from core import porter  # noqa: E402
+
+porter.main()

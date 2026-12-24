@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Fallout 2.sh</path>
+    <name>Fallout 2</name>
+    <desc>Eighty years after the Vault Dweller, their grandchild leaves a dying village to find the Garden of Eden Creation Kit in a far bigger, stranger wasteland.</desc>
+    <releasedate>19981029T000000</releasedate>
+    <developer>Black Isle Studios</developer>
+    <publisher>Interplay Productions</publisher>
+    <genre>RPG</genre>
+    <image>./fallout2/cover.png</image>
+  </game>
+</gameList>

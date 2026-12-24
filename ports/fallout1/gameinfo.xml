@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Fallout 1.sh</path>
+    <name>Fallout</name>
+    <desc>Vault 13's water chip has failed, and you're the one sent out into the wasteland of Southern California to find another. You have 150 days.</desc>
+    <releasedate>19971009T000000</releasedate>
+    <developer>Interplay Productions</developer>
+    <publisher>Interplay Productions</publisher>
+    <genre>RPG</genre>
+    <image>./fallout1/cover.png</image>
+  </game>
+</gameList>
