@@ -6,4 +6,4 @@
 include = ["gmloadernext-2026.06.26"]
 ```
 
-That adds `gmloadernext.aarch64`, `lib/arm64-v8a/` and its license to the port's folder, so the port doesn't carry its own copy.
+That adds `gmloadernext.aarch64` and `gmloadernext.armhf`, `lib/` with Android's own libraries, and its license to the port's folder, so the port doesn't carry its own copy.

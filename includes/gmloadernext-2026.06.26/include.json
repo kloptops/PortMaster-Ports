@@ -1,4 +1,4 @@
 {
   "name": "gmloader-next, 26 June 2026",
-  "arch": ["aarch64"]
+  "arch": ["aarch64", "armhf"]
 }

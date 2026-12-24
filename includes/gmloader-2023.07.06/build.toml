@@ -1,0 +1,6 @@
+glibc = "2.31"
+packages = ["libopenal-dev", "libzip-dev", "libbz2-dev", "libfreetype-dev", "libvorbis-dev"]
+
+[source.droidports]
+git = "https://github.com/JohnnyonFlame/droidports.git"
+rev = "9e43646b43ca3bf80a50edfc1a212d2c702b617d"  # 2023-07-06

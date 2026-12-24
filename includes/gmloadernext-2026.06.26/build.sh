@@ -11,5 +11,8 @@ $STRIP --strip-debug -o "$PORT/gmloadernext.$ARCH" "build/$BOATYARD_TRIPLET/gmlo
 
 # Android's own libraries, which the game's program expects. Google makes these; gmloader-next ships them as they are.
 mkdir -p "$PORT/lib" "$PORT/licenses"
-cp -r lib/arm64-v8a "$PORT/lib/"
+case $ARCH in
+  aarch64) cp -r lib/arm64-v8a "$PORT/lib/" ;;
+  armhf) cp -r lib/armeabi-v7a lib/armeabi-v7a-r19 "$PORT/lib/" ;;  # r19 is for older 32-bit devices: see gmloader-next's lib/README
+esac
 cp LICENSE.md "$PORT/licenses/LICENSE.gmloader-next.md"
