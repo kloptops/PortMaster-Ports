@@ -69,7 +69,7 @@ index 748bb5e..c4686e6 100644
  int FMtext_height();
  int FMtext_width(const char* string);
 diff --git a/src/game/gdialog.cc b/src/game/gdialog.cc
-index 9d94f05..c6dbf63 100644
+index 9d94f05..11af49c 100644
 --- a/src/game/gdialog.cc
 +++ b/src/game/gdialog.cc
 @@ -10,6 +10,7 @@
@@ -88,17 +88,30 @@ index 9d94f05..c6dbf63 100644
  #include "int/dialog.h"
  #include "int/window.h"
  #include "platform_compat.h"
-@@ -253,6 +255,9 @@ static int gdBarterMod = 0;
+@@ -153,6 +155,7 @@ static void demo_copy_title(int win);
+ static void demo_copy_options(int win);
+ static void gDialogRefreshOptionsRect(int win, Rect* drawRect);
+ static void head_bk();
++static void talk_to_fade_backdrop();
+ static void talk_to_scroll_subwin(int win, int a2, unsigned char* a3, unsigned char* a4, unsigned char* a5, int a6, int a7);
+ static int gdialog_review();
+ static int gdialog_review_init(int* win);
+@@ -253,6 +256,14 @@ static int gdBarterMod = 0;
  // 0x50502C
  static int dialogueBackWindow = -1;
  
 +// The darkened map behind the conversation screen
 +static int dialogueBackdropWindow = -1;
 +
++// What the backdrop is a copy of, until it has faded.
++static unsigned char* dialogueBackdropScene = NULL;
++static int dialogueBackdropStep = 0;
++static unsigned int dialogueBackdropTime = 0;
++
  // 0x505030
  static int dialogueWindow = -1;
  
-@@ -973,6 +978,9 @@ void gdialog_display_msg(char* msg)
+@@ -973,6 +984,9 @@ void gdialog_display_msg(char* msg)
  
      demo_copy_title(gReplyWin);
  
@@ -108,7 +121,7 @@ index 9d94f05..c6dbf63 100644
      int a4 = 0;
  
      // NOTE: Uninline.
-@@ -984,6 +992,8 @@ void gdialog_display_msg(char* msg)
+@@ -984,6 +998,8 @@ void gdialog_display_msg(char* msg)
          379,
          colorTable[992] | 0x2000000);
  
@@ -117,7 +130,7 @@ index 9d94f05..c6dbf63 100644
      win_show(gd_replyWin);
      win_draw(gReplyWin);
  }
-@@ -1723,6 +1733,9 @@ static void gDialogProcessReply()
+@@ -1723,6 +1739,9 @@ static void gDialogProcessReply()
  
      demo_copy_title(gReplyWin);
  
@@ -127,7 +140,7 @@ index 9d94f05..c6dbf63 100644
      // NOTE: Uninline.
      text_to_rect_wrapped(win_get_buf(gReplyWin),
          &replyRect,
-@@ -1731,6 +1744,9 @@ static void gDialogProcessReply()
+@@ -1731,6 +1750,9 @@ static void gDialogProcessReply()
          text_height(),
          379,
          colorTable[992] | 0x2000000);
@@ -137,7 +150,7 @@ index 9d94f05..c6dbf63 100644
      win_draw(gReplyWin);
  }
  
-@@ -1768,6 +1784,9 @@ static void gDialogProcessUpdate()
+@@ -1768,6 +1790,9 @@ static void gDialogProcessUpdate()
  
      int v21 = 0;
  
@@ -147,7 +160,7 @@ index 9d94f05..c6dbf63 100644
      for (int index = 0; index < gdNumOptions; index++) {
          GameDialogOptionEntry* dialogOptionEntry = &(dialogBlock.options[index]);
  
-@@ -1818,6 +1837,21 @@ static void gDialogProcessUpdate()
+@@ -1818,6 +1843,21 @@ static void gDialogProcessUpdate()
              }
          }
  
@@ -169,7 +182,16 @@ index 9d94f05..c6dbf63 100644
          if (optionRect.uly < optionRect.lry) {
              int y = optionRect.uly;
  
-@@ -2410,7 +2444,7 @@ static int gdialog_review_init(int* win)
+@@ -2026,6 +2066,8 @@ static void head_bk()
+     // 0x5051B0
+     static unsigned int tocksWaiting = 10000;
+ 
++    talk_to_fade_backdrop();
++
+     switch (dialogue_switch_mode) {
+     case 2:
+         loop_cnt = -1;
+@@ -2410,7 +2452,7 @@ static int gdialog_review_init(int* win)
  
      win_register_button_sound_func(doneBtn, gsound_red_butt_press, gsound_red_butt_release);
  
@@ -178,42 +200,61 @@ index 9d94f05..c6dbf63 100644
  
      win_draw(*win);
  
-@@ -3140,11 +3174,50 @@ static void talk_to_destroy_dialogue_win()
+@@ -3140,11 +3182,69 @@ static void talk_to_destroy_dialogue_win()
      }
  }
  
-+// Puts a darkened copy of the map and the interface bar behind the conversation screen.
-+static void talk_to_fade_background()
++// Puts a copy of the map and the interface bar behind the conversation screen.
++static void talk_to_create_backdrop()
 +{
-+    const int steps = 16;
-+    const int darken = 65; // percent
-+
 +    int width = screenGetWidth();
 +    int height = screenGetHeight();
-+    unsigned char* scene = (unsigned char*)mem_malloc(width * height);
-+    if (scene == NULL) {
++    dialogueBackdropScene = (unsigned char*)mem_malloc(width * height);
++    if (dialogueBackdropScene == NULL) {
 +        return;
 +    }
-+    win_copy_screen(scene);
++    win_copy_screen(dialogueBackdropScene);
 +
 +    dialogueBackdropWindow = win_add(0, 0, width, height, colorTable[0], WINDOW_DONT_MOVE_TOP);
-+    if (dialogueBackdropWindow != -1) {
-+        unsigned char* buffer = win_get_buf(dialogueBackdropWindow);
-+        for (int step = 1; step <= steps; step++) {
-+            sharedFpsLimiter.mark();
-+
-+            int intensity = 128 - 128 * darken * step / (100 * steps);
-+            for (int index = 0; index < width * height; index++) {
-+                buffer[index] = intensityColorTable[scene[index]][intensity];
-+            }
-+            win_draw(dialogueBackdropWindow);
-+            soundUpdate();
-+
-+            renderPresent();
-+            sharedFpsLimiter.throttle();
-+        }
++    if (dialogueBackdropWindow == -1) {
++        mem_free(dialogueBackdropScene);
++        dialogueBackdropScene = NULL;
++        return;
 +    }
-+    mem_free(scene);
++
++    memcpy(win_get_buf(dialogueBackdropWindow), dialogueBackdropScene, width * height);
++    dialogueBackdropStep = 0;
++}
++
++// Darkens that copy a little further when it's time to, while the conversation is already open.
++static void talk_to_fade_backdrop()
++{
++    const int steps = 8;
++    const int darken = 65; // percent
++
++    if (dialogueBackdropScene == NULL) {
++        return;
++    }
++
++    if (dialogueBackdropStep != 0 && elapsed_time(dialogueBackdropTime) < 33) {
++        return;
++    }
++
++    dialogueBackdropTime = get_time();
++    dialogueBackdropStep++;
++
++    int intensity = 128 - 128 * darken * dialogueBackdropStep / (100 * steps);
++    int size = screenGetWidth() * screenGetHeight();
++    unsigned char* buffer = win_get_buf(dialogueBackdropWindow);
++    for (int index = 0; index < size; index++) {
++        buffer[index] = intensityColorTable[dialogueBackdropScene[index]][intensity];
++    }
++    win_draw(dialogueBackdropWindow);
++
++    if (dialogueBackdropStep == steps) {
++        mem_free(dialogueBackdropScene);
++        dialogueBackdropScene = NULL;
++    }
 +}
 +
  // 0x441524
@@ -223,25 +264,29 @@ index 9d94f05..c6dbf63 100644
      int backgroundWindowY = (screenGetHeight() - GAME_DIALOG_WINDOW_HEIGHT) / 2;
 +    // The conversation screen is 640x480: darken the map around it on larger ones.
 +    if (screenGetWidth() > GAME_DIALOG_WINDOW_WIDTH || screenGetHeight() > GAME_DIALOG_WINDOW_HEIGHT) {
-+        talk_to_fade_background();
++        talk_to_create_backdrop();
 +    }
 +
      dialogueBackWindow = win_add(backgroundWindowX,
          backgroundWindowY,
          GAME_DIALOG_WINDOW_WIDTH,
-@@ -3242,6 +3315,11 @@ static void talk_to_destroy_head_window()
+@@ -3242,6 +3342,15 @@ static void talk_to_destroy_head_window()
          dialogueBackWindow = -1;
      }
  
 +    if (dialogueBackdropWindow != -1) {
 +        win_delete(dialogueBackdropWindow);
 +        dialogueBackdropWindow = -1;
++        if (dialogueBackdropScene != NULL) {
++            mem_free(dialogueBackdropScene);
++            dialogueBackdropScene = NULL;
++        }
 +    }
 +
      for (int index = 0; index < 8; index++) {
          mem_free(backgrndBufs[index]);
      }
-@@ -3816,7 +3894,7 @@ static void about_loop()
+@@ -3816,7 +3925,7 @@ static void about_loop()
          return;
      }
  
@@ -250,7 +295,7 @@ index 9d94f05..c6dbf63 100644
  
      while (1) {
          sharedFpsLimiter.mark();
-@@ -3867,7 +3945,7 @@ static int about_process_input(int input)
+@@ -3867,7 +3976,7 @@ static int about_process_input(int input)
          return -1;
      default:
          if (input >= 0 && about_input_index < 126) {
@@ -259,7 +304,7 @@ index 9d94f05..c6dbf63 100644
              about_input_string[about_input_index] = '_';
  
              if (text_width(about_input_string) + text_char_width(input) < 244) {
-@@ -3906,14 +3984,15 @@ static void about_update_display(unsigned char should_redraw)
+@@ -3906,14 +4015,15 @@ static void about_update_display(unsigned char should_redraw)
  
      old_font = text_curr();
      about_clear_display(0);

@@ -1,5 +1,5 @@
 diff --git a/files/fallout2.cfg b/files/fallout2.cfg
-index 3613421..25f6fba 100644
+index 3613421f..25f6fba6 100644
 --- a/files/fallout2.cfg
 +++ b/files/fallout2.cfg
 @@ -161,6 +161,9 @@ display_karma_changes=0
@@ -13,7 +13,7 @@ index 3613421..25f6fba 100644
  enable_high_resolution_stencil=1
  
 diff --git a/src/dbox.cc b/src/dbox.cc
-index 22ed99f..bfa9dfc 100644
+index 22ed99fc..bfa9dfc9 100644
 --- a/src/dbox.cc
 +++ b/src/dbox.cc
 @@ -459,7 +459,7 @@ int runTextInput(int win, std::string& text, int maxLength, int x, int y,
@@ -26,7 +26,7 @@ index 22ed99f..bfa9dfc 100644
      int keyPressCount = 0;
      int rc = 1;
 diff --git a/src/display_monitor.cc b/src/display_monitor.cc
-index b613310..6022ae0 100644
+index b6133108..6022ae08 100644
 --- a/src/display_monitor.cc
 +++ b/src/display_monitor.cc
 @@ -9,6 +9,7 @@
@@ -47,7 +47,7 @@ index b613310..6022ae0 100644
  #define DISPLAY_MONITOR_BEEP_DELAY (500U)
  
 diff --git a/src/font_manager.cc b/src/font_manager.cc
-index 746eb9c..8a5669e 100644
+index 746eb9ca..8a5669e0 100644
 --- a/src/font_manager.cc
 +++ b/src/font_manager.cc
 @@ -138,6 +138,16 @@ int interfaceFontGetStringWidthScaled(const char* string, ColorWithFlags color,
@@ -68,7 +68,7 @@ index 746eb9c..8a5669e 100644
  static int interfaceFontLoad(int font_index)
  {
 diff --git a/src/font_manager.h b/src/font_manager.h
-index 3e1d28f..a69ca3d 100644
+index 3e1d28f5..a69ca3df 100644
 --- a/src/font_manager.h
 +++ b/src/font_manager.h
 @@ -10,6 +10,10 @@ extern FontManager gModernFontManager;
@@ -83,7 +83,7 @@ index 3e1d28f..a69ca3d 100644
  // Unsupported flags like DRAW_TEXT_FLAG_MONOSPACED and DRAW_TEXT_FLAG_UNDERLINED are ignored with a debug log.
  void interfaceFontDrawTextScaled2D(const Buffer2D& dest, int x, int y, const char* string, ColorWithFlags color, float scale);
 diff --git a/src/game_config.h b/src/game_config.h
-index 5cb7ba0..60c82d4 100644
+index 5cb7ba03..60c82d48 100644
 --- a/src/game_config.h
 +++ b/src/game_config.h
 @@ -29,6 +29,7 @@ namespace fallout {
@@ -95,7 +95,7 @@ index 5cb7ba0..60c82d4 100644
  #define GAME_CONFIG_ALTERNATE_AMMO_METER_KEY "alternate_ammo_meter"
  #define GAME_CONFIG_IGNORE_MAP_EDGES_KEY "ignore_map_edges"
 diff --git a/src/game_dialog.cc b/src/game_dialog.cc
-index cef0b77..54fad26 100644
+index cef0b771..d9c22d5c 100644
 --- a/src/game_dialog.cc
 +++ b/src/game_dialog.cc
 @@ -6,6 +6,7 @@
@@ -114,16 +114,29 @@ index cef0b77..54fad26 100644
  #include "game_mouse.h"
  #include "game_sound.h"
  #include "input.h"
-@@ -330,6 +332,8 @@ static int gameDialogBarterModifier = 0;
+@@ -330,6 +332,13 @@ static int gameDialogBarterModifier = 0;
  // 0x518740 dialogueBackWindow
  static int gameDialogBackgroundWindow = -1;
  
 +static int gameDialogBackdropWindow = -1;
 +
++// What the backdrop is a copy of, until it has faded.
++static std::vector<unsigned char> gameDialogBackdropScene;
++static int gameDialogBackdropStep = 0;
++static unsigned int gameDialogBackdropTimestamp = 0;
++
  // Dialog sub-window: barter, party control, customization
  // 0x518744 dialogueWindow
  static int gameDialogWindow = -1;
-@@ -1207,6 +1211,9 @@ void gameDialogRenderSupplementaryMessage(const char* msg)
+@@ -767,6 +776,7 @@ static int _gdialog_window_create();
+ static void _gdialog_window_destroy();
+ static int talk_to_create_background_window();
+ static int gameDialogWindowRenderBackground();
++static void gameDialogFadeBackdrop();
+ static int _talkToRefreshDialogWindowRect(Rect* rect);
+ static void gameDialogRenderHighlight(unsigned char* src, int srcWidth, int srcHeight, int srcPitch, unsigned char* dest, int x, int y, int destPitch, Color* blendTable, Color* unusedGrayTable);
+ static const char* expandedBarterFrmName();
+@@ -1207,6 +1217,9 @@ void gameDialogRenderSupplementaryMessage(const char* msg)
      _replyRect.bottom = 58;
      _demo_copy_title(gameDialogReplyWindow);
  
@@ -133,7 +146,7 @@ index cef0b77..54fad26 100644
      unsigned char* windowBuffer = windowGetBuffer(gameDialogReplyWindow);
      int lineHeight = fontGetLineHeight();
  
-@@ -1221,6 +1228,8 @@ void gameDialogRenderSupplementaryMessage(const char* msg)
+@@ -1221,6 +1234,8 @@ void gameDialogRenderSupplementaryMessage(const char* msg)
          379,
          COLOR_GREEN | DRAW_TEXT_FLAG_NO_BG);
  
@@ -142,7 +155,7 @@ index cef0b77..54fad26 100644
      windowShow(_gd_replyWin);
      windowRefresh(gameDialogReplyWindow);
  }
-@@ -1611,7 +1620,7 @@ int gameDialogReviewWindowInit(int* win)
+@@ -1611,7 +1626,7 @@ int gameDialogReviewWindowInit(int* win)
  
      buttonSetCallbacks(doneBtn, _gsound_red_butt_press, _gsound_red_butt_release);
  
@@ -151,7 +164,7 @@ index cef0b77..54fad26 100644
  
      windowRefresh(*win);
  
-@@ -2419,6 +2428,9 @@ void gameDialogRenderReply()
+@@ -2419,6 +2434,9 @@ void gameDialogRenderReply()
  
      _demo_copy_title(gameDialogReplyWindow);
  
@@ -161,7 +174,7 @@ index cef0b77..54fad26 100644
      // NOTE: Uninline.
      text_to_rect_wrapped(windowGetBuffer(gameDialogReplyWindow),
          &_replyRect,
-@@ -2427,6 +2439,9 @@ void gameDialogRenderReply()
+@@ -2427,6 +2445,9 @@ void gameDialogRenderReply()
          fontGetLineHeight(),
          379,
          COLOR_GREEN | DRAW_TEXT_FLAG_NO_BG);
@@ -171,7 +184,7 @@ index cef0b77..54fad26 100644
      windowRefresh(gameDialogReplyWindow);
  }
  
-@@ -2476,6 +2491,9 @@ void _gdProcessUpdate()
+@@ -2476,6 +2497,9 @@ void _gdProcessUpdate()
  
      bool skippedOnce = false;
  
@@ -181,7 +194,7 @@ index cef0b77..54fad26 100644
      for (int index = 0; index < gameDialogOptionEntriesLength; index++) {
          GameDialogOptionEntry* dialogOptionEntry = &(dialogOptionEntries[index]);
  
-@@ -2580,6 +2598,13 @@ void _gdProcessUpdate()
+@@ -2580,6 +2604,13 @@ void _gdProcessUpdate()
              } else {
                  debugPrint("\nError: Can't create button!");
              }
@@ -195,68 +208,97 @@ index cef0b77..54fad26 100644
          } else {
              // TODO: seems odd that we would suppress the error the first time
              if (!skippedOnce) {
-@@ -2660,6 +2685,11 @@ void _gdDestroyHeadWindow()
+@@ -2660,6 +2691,12 @@ void _gdDestroyHeadWindow()
          gameDialogBackgroundWindow = -1;
      }
  
 +    if (gameDialogBackdropWindow != -1) {
 +        windowDestroy(gameDialogBackdropWindow);
 +        gameDialogBackdropWindow = -1;
++        gameDialogBackdropScene.clear();
 +    }
 +
      gameDialogUseHrArt = false;
      expandedBarterEnabled = false;
  
-@@ -4778,6 +4808,35 @@ static const char* expandedBarterFrmName()
+@@ -3093,6 +3130,8 @@ void _gDialogRefreshOptionsRect(int win, Rect* drawRect)
+ // 0x447A58
+ void gameDialogTicker()
+ {
++    gameDialogFadeBackdrop();
++
+     switch (dialogSwitchMode) {
+     case GAME_DIALOG_MODE_SWITCH_TO_BARTER:
+         _loop_cnt = -1;
+@@ -4778,6 +4817,54 @@ static const char* expandedBarterFrmName()
  // NOTE: Inlined.
  //
  // 0x44AAD8
-+static void gameDialogFadeBackground()
++static void gameDialogCreateBackdrop()
 +{
-+    constexpr int kSteps = 8;
-+    constexpr int kFullIntensity = 128;
-+    const int delayMs = std::max(static_cast<int>(33.0 / settings.ui.anim_speed), 1);
-+
 +    int width = screenGetWidth();
 +    int height = screenGetHeight();
-+    std::vector<unsigned char> scene(static_cast<size_t>(width) * height);
-+    windowCopyScreen(scene.data());
++
++    gameDialogBackdropScene.resize(static_cast<size_t>(width) * height);
++    windowCopyScreen(gameDialogBackdropScene.data());
 +
 +    gameDialogBackdropWindow = windowCreate(0, 0, width, height, COLOR_BLACK | DRAW_TEXT_FLAG_NONE, WINDOW_DONT_MOVE_TOP);
 +    if (gameDialogBackdropWindow == -1) {
++        gameDialogBackdropScene.clear();
 +        return;
 +    }
 +
++    memcpy(windowGetBuffer(gameDialogBackdropWindow), gameDialogBackdropScene.data(), gameDialogBackdropScene.size());
++    gameDialogBackdropStep = 0;
++}
++
++// Darkens the backdrop a little further when it's time to, while the dialog is already open.
++static void gameDialogFadeBackdrop()
++{
++    constexpr int kSteps = 8;
++    constexpr int kFullIntensity = 128;
++
++    if (gameDialogBackdropScene.empty()) {
++        return;
++    }
++
++    const unsigned int delayMs = std::max(static_cast<int>(33.0 / settings.ui.anim_speed), 1);
++    if (gameDialogBackdropStep != 0 && getTicksSince(gameDialogBackdropTimestamp) < delayMs) {
++        return;
++    }
++
++    gameDialogBackdropTimestamp = getTicks();
++    gameDialogBackdropStep++;
++
++    int intensity = kFullIntensity - kFullIntensity * settings.ui.dialog_background_fade * gameDialogBackdropStep / (100 * kSteps);
 +    unsigned char* buffer = windowGetBuffer(gameDialogBackdropWindow);
-+    for (int step = 1; step <= kSteps; step++) {
-+        int intensity = kFullIntensity - kFullIntensity * settings.ui.dialog_background_fade * step / (100 * kSteps);
-+        for (size_t index = 0; index < scene.size(); index++) {
-+            buffer[index] = intensityColorTable[scene[index]][intensity];
-+        }
-+        windowRefresh(gameDialogBackdropWindow);
-+        soundContinueAll();
-+        delay_ms(delayMs);
-+        scheduler.finishUpdate();
++    for (size_t index = 0; index < gameDialogBackdropScene.size(); index++) {
++        buffer[index] = intensityColorTable[gameDialogBackdropScene[index]][intensity];
++    }
++    windowRefresh(gameDialogBackdropWindow);
++
++    if (gameDialogBackdropStep == kSteps) {
++        gameDialogBackdropScene.clear();
 +    }
 +}
 +
  static int talk_to_create_background_window()
  {
      gameDialogUseHrArt = false;
-@@ -4789,6 +4848,11 @@ static int talk_to_create_background_window()
+@@ -4789,6 +4876,11 @@ static int talk_to_create_background_window()
      int backgroundWindowX = (screenGetWidth() - GAME_DIALOG_WINDOW_WIDTH) / 2;
      int backgroundWindowY = gameDialogGetBackgroundWindowY();
  
 +    if (settings.ui.dialog_background_fade > 0
 +        && (screenGetWidth() > GAME_DIALOG_WINDOW_WIDTH || screenGetHeight() > GAME_DIALOG_WINDOW_HEIGHT)) {
-+        gameDialogFadeBackground();
++        gameDialogCreateBackdrop();
 +    }
 +
      gameDialogBackgroundWindow = windowCreate(backgroundWindowX,
          backgroundWindowY,
          GAME_DIALOG_WINDOW_WIDTH,
 diff --git a/src/input.cc b/src/input.cc
-index 0cc3038..8503cbe 100644
+index 0cc3038d..8503cbe8 100644
 --- a/src/input.cc
 +++ b/src/input.cc
 @@ -1167,8 +1167,30 @@ void beginTextInput()
@@ -291,7 +333,7 @@ index 0cc3038..8503cbe 100644
  }
  
 diff --git a/src/input.h b/src/input.h
-index 7520a61..c6d8e4b 100644
+index 7520a61a..c6d8e4b0 100644
 --- a/src/input.h
 +++ b/src/input.h
 @@ -40,6 +40,7 @@ void _GNW95_clear_time_stamps();
@@ -303,7 +345,7 @@ index 7520a61..c6d8e4b 100644
  
  } // namespace fallout
 diff --git a/src/inventory.cc b/src/inventory.cc
-index 61631e6..50f5011 100644
+index 61631e63..50f50117 100644
 --- a/src/inventory.cc
 +++ b/src/inventory.cc
 @@ -23,6 +23,7 @@
@@ -324,7 +366,7 @@ index 61631e6..50f5011 100644
      char formattedText[12];
  
 diff --git a/src/settings.cc b/src/settings.cc
-index 2534033..9756859 100644
+index 2534033e..97568593 100644
 --- a/src/settings.cc
 +++ b/src/settings.cc
 @@ -299,6 +299,7 @@ void initSettingsRegistry(bool isMapper)
@@ -336,7 +378,7 @@ index 2534033..9756859 100644
      SETTING(enable_high_resolution_stencil);
      SETTING(extend_ap_bar);
 diff --git a/src/settings.h b/src/settings.h
-index 3fb66ea..cedf60d 100644
+index 3fb66eaf..cedf60dc 100644
 --- a/src/settings.h
 +++ b/src/settings.h
 @@ -186,6 +186,10 @@ struct UISettings {
@@ -351,7 +393,7 @@ index 3fb66ea..cedf60d 100644
      bool enable_high_resolution_stencil = true;
      // Maximum number of columns in inventory and loot windows
 diff --git a/src/text_object.cc b/src/text_object.cc
-index df6274d..dda649d 100644
+index df6274d1..dda649d6 100644
 --- a/src/text_object.cc
 +++ b/src/text_object.cc
 @@ -12,6 +12,7 @@
@@ -372,7 +414,7 @@ index df6274d..dda649d 100644
      short beginnings[WORD_WRAP_MAX_COUNT];
      short count;
 diff --git a/src/window_manager.cc b/src/window_manager.cc
-index 689661a..13efe4a 100644
+index 689661a7..13efe4a2 100644
 --- a/src/window_manager.cc
 +++ b/src/window_manager.cc
 @@ -1080,6 +1080,12 @@ void win_drag(int win)
@@ -389,7 +431,7 @@ index 689661a..13efe4a 100644
  void _refresh_all(Rect* rect, unsigned char* dest)
  {
 diff --git a/src/window_manager.h b/src/window_manager.h
-index d1c6727..874f0ad 100644
+index d1c67273..874f0ad4 100644
 --- a/src/window_manager.h
 +++ b/src/window_manager.h
 @@ -278,6 +278,7 @@ void windowRefreshAll(Rect* rect);
