@@ -1,0 +1,18 @@
+diff --git a/loader/so_util.cpp b/loader/so_util.cpp
+index b5a3c47..3ea90e3 100644
+--- a/loader/so_util.cpp
++++ b/loader/so_util.cpp
+@@ -383,6 +383,13 @@ so_module *so_load_module(const char *filename, struct zip *apk, void *vm) {
+       if (zip_load_file(apk, filepath, &image_size, &buffer, 0))
+         goto load_module_success;
+       
++      // Only the game's own program has to be there. Libraries it asks for may be missing (libstdc++.so,
++      // libOpenSLES.so...): what it would use from them is reported as "Missing:" when it's linked.
++      if (i > 0) {
++        warning("Going on without '%s'.\n", current.c_str());
++        continue;
++      }
++
+       fatal_error("Failed to load module '%s'.\n", current.c_str());
+       return NULL;
+ 
