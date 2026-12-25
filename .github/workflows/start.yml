@@ -1,0 +1,22 @@
+# Starts a new port, or gets one that PortMaster has, with all its files. The buttons on PortMaster's pages ask for it by opening an issue here:
+# "New My Game" or "Get fallout2". You can do that by hand too, or press "Run workflow".
+name: Start or get a port
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      ask: {description: '"New My Game" or "Get fallout2"', required: true}
+permissions: {contents: write, issues: write}
+concurrency: {group: start}
+jobs:
+  port:
+    # only you can ask for one: everybody can open an issue here
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (startsWith(github.event.issue.title, 'New ') || startsWith(github.event.issue.title, 'Get '))
+      && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    uses: kloptops/PortMaster-Core/.github/workflows/get-port.yml@main
+    with:
+      ask: ${{ inputs.ask || github.event.issue.title }}
+      issue: ${{ github.event.issue.number && format('{0}', github.event.issue.number) || '' }}
