@@ -99,7 +99,9 @@ cp omniosk/lib/libomni_osk.so "$PORT/libs/"
 
 cd "$PORT"
 find . -name __pycache__ -prune -exec rm -rf {} +
-python3.9 -m compileall -q --invalidation-mode unchecked-hash GUIScripts python/lib/python3.9
+# What Python writes depends a little on the .pyc files it was itself loaded from, and those are made by several processes at once
+find "$host" -name __pycache__ -prune -exec rm -rf {} +
+python3.9 -B -m compileall -q --invalidation-mode unchecked-hash GUIScripts python/lib/python3.9
 $STRIP --strip-unneeded gemrb libs/* plugins/*.so
 chmod 755 gemrb
 
