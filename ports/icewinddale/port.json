@@ -23,7 +23,7 @@
     "rtr": false,
     "exp": false,
     "runtime": [
-      "gemrb_0.9.5.squashfs"
+      "gemrb_0.9.6.squashfs"
     ],
     "store": [
       {

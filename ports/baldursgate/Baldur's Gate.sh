@@ -52,7 +52,7 @@ if [ -z "$(find "$DATADIR" -maxdepth 1 -iname chitin.key)" ]; then
 fi
 
 # Mount the GemRB runtime
-runtime="gemrb_0.9.5"
+runtime="gemrb_0.9.6"
 gemrb_dir="$HOME/gemrb"
 if [ ! -f "$controlfolder/libs/${runtime}.squashfs" ]; then
   if [ ! -f "$controlfolder/harbourmaster" ]; then

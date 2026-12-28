@@ -1,8 +1,8 @@
-From 242bebb07b9aeef67649bc3ed457f6698aad04e6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jacob <kloptops@gmail.com>
 Date: Tue, 22 Dec 2026 19:28:12 +0800
-Subject: [PATCH 6/6] SDL: GamepadSupport=2, analog scrolling with just the
- right stick
+Subject: [PATCH] SDL: GamepadSupport=2, analog scrolling with just the right
+ stick
 
 For setups where another program turns the controller into a mouse and
 keyboard. Arrow keys move the map by whole steps every frame, which a stick
@@ -17,10 +17,10 @@ can't control.
  6 files changed, 62 insertions(+), 1 deletion(-)
 
 diff --git a/gemrb/GemRB.cfg.sample.in b/gemrb/GemRB.cfg.sample.in
-index 66d191fa1..143a43243 100644
+index 4ef1c3fdf..3c0627008 100644
 --- a/gemrb/GemRB.cfg.sample.in
 +++ b/gemrb/GemRB.cfg.sample.in
-@@ -153,6 +153,8 @@ Bpp=32
+@@ -155,6 +155,8 @@ Height=480
  
  #NumFingInfo=2
  
@@ -30,10 +30,10 @@ index 66d191fa1..143a43243 100644
  # This is useful if you handle such input separately and in case of bugs:
  # On some Windows systems, SDL's joystick subsystem initialization can hang
 diff --git a/gemrb/core/GUI/GameControl.h b/gemrb/core/GUI/GameControl.h
-index 5e49c4391..4cc3216cc 100644
+index 6fd23602c..6f2a5d587 100644
 --- a/gemrb/core/GUI/GameControl.h
 +++ b/gemrb/core/GUI/GameControl.h
-@@ -127,7 +127,6 @@ private:
+@@ -113,7 +113,6 @@ private:
  	FormationPoints GetFormationPoints(const Point& origin, const std::vector<Actor*>& actors, float_t angle) const;
  
  	void ApplyKeyScrolling();
@@ -41,7 +41,7 @@ index 5e49c4391..4cc3216cc 100644
  
  	void HandleContainer(Container* container, Actor* actor);
  	void HandleDoor(Door* door, Actor* actor);
-@@ -160,6 +159,7 @@ private:
+@@ -147,6 +146,7 @@ private:
  	void DumpActorInfo(ActorDump, const Map*) const noexcept;
  
  public:
@@ -50,10 +50,10 @@ index 5e49c4391..4cc3216cc 100644
  	~GameControl(void) override;
  
 diff --git a/gemrb/plugins/SDLVideo/GamepadControl.h b/gemrb/plugins/SDLVideo/GamepadControl.h
-index ca8f57e43..11b043b96 100644
+index 02db88f64..848eef97c 100644
 --- a/gemrb/plugins/SDLVideo/GamepadControl.h
 +++ b/gemrb/plugins/SDLVideo/GamepadControl.h
-@@ -48,6 +48,11 @@ public:
+@@ -32,6 +32,11 @@ public:
  	int16_t xAxisRValue = 0;
  	int16_t yAxisRValue = 0;
  
@@ -66,10 +66,10 @@ index ca8f57e43..11b043b96 100644
  	bool gamepadScrollLeftKeyPressed = false;
  	bool gamepadScrollUpKeyPressed = false;
 diff --git a/gemrb/plugins/SDLVideo/SDL20Video.cpp b/gemrb/plugins/SDLVideo/SDL20Video.cpp
-index 134ee876c..14be84508 100644
+index c1b7610e3..c3f803147 100644
 --- a/gemrb/plugins/SDLVideo/SDL20Video.cpp
 +++ b/gemrb/plugins/SDLVideo/SDL20Video.cpp
-@@ -795,6 +795,13 @@ int SDL20VideoDriver::GetTouchFingers(TouchEvent::Finger (&fingers)[FINGER_MAX],
+@@ -788,6 +788,13 @@ int SDL20VideoDriver::GetTouchFingers(TouchEvent::Finger (&fingers)[FINGER_MAX],
  
  bool SDL20VideoDriver::ProcessControllerEvent(const SDL_Event& event)
  {
@@ -84,10 +84,10 @@ index 134ee876c..14be84508 100644
  
  	switch (event.type) {
 diff --git a/gemrb/plugins/SDLVideo/SDLVideo.cpp b/gemrb/plugins/SDLVideo/SDLVideo.cpp
-index 652026b4d..062c6f100 100644
+index 566e1ac26..ec398faf6 100644
 --- a/gemrb/plugins/SDLVideo/SDLVideo.cpp
 +++ b/gemrb/plugins/SDLVideo/SDLVideo.cpp
-@@ -23,6 +23,7 @@
+@@ -7,6 +7,7 @@
  #include "Interface.h"
  #include "SDLSurfaceDrawing.h"
  
@@ -95,7 +95,7 @@ index 652026b4d..062c6f100 100644
  #include "Video/RLE.h"
  
  using namespace GemRB;
-@@ -287,12 +288,57 @@ int SDLVideoDriver::ProcessEvent(const SDL_Event& event)
+@@ -273,12 +274,57 @@ int SDLVideoDriver::ProcessEvent(const SDL_Event& event)
  	return GEM_OK;
  }
  
@@ -154,10 +154,10 @@ index 652026b4d..062c6f100 100644
  	const int16_t xAxisLSign = (gamepadControl.xAxisLValue > gamepadControl.deadZoneL) - (gamepadControl.xAxisLValue < gamepadControl.deadZoneL);
  	const int16_t yAxisLSign = (gamepadControl.yAxisLValue > gamepadControl.deadZoneL) - (gamepadControl.yAxisLValue < gamepadControl.deadZoneL);
 diff --git a/gemrb/plugins/SDLVideo/SDLVideo.h b/gemrb/plugins/SDLVideo/SDLVideo.h
-index 98888d90c..2501d4606 100644
+index 2acecabc8..7b84970ca 100644
 --- a/gemrb/plugins/SDLVideo/SDLVideo.h
 +++ b/gemrb/plugins/SDLVideo/SDLVideo.h
-@@ -112,6 +112,7 @@ private:
+@@ -97,6 +97,7 @@ private:
  	void DrawCircleImp(const Point& origin, uint16_t r, const Color& color, BlitFlags flags) override;
  	void ConfigurePointer(int pointerSpeed, int pointerAccel, int deadZoneL, int deadZoneR) override;
  	void ProcessAxisMotion();
@@ -165,6 +165,3 @@ index 98888d90c..2501d4606 100644
  
  public:
  	// static functions for manipulating surfaces
--- 
-2.47.3
-

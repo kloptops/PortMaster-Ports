@@ -2,7 +2,7 @@ glibc = "2.31"  # so it runs on older firmware too
 
 [source.gemrb]
 git = "https://github.com/gemrb/gemrb.git"
-rev = "b33f0e7275ea1fc8a82459b418f6a7b5f1b40108"  # v0.9.5
+rev = "bc21e5c7bce0a115ef6c1ba9fbc05855cbcb80e8"  # v0.9.6
 
 [source.omniosk]
 git = "https://github.com/binarycounter/OmniOSK.git"

@@ -75,7 +75,7 @@ quiet cmake --build build --target install
 cp -L "$P/openal/lib/libopenal.so.1" "$PORT/libs/"
 
 cd "$BUILD"
-# SDL draws everything (OPENGL_BACKEND=None): GemRB's own OpenGL ES can't start on real OpenGL ES, in 0.9.5 or in master (2026-12)
+# SDL draws everything (OPENGL_BACKEND=None): GemRB's own OpenGL ES can't start on real OpenGL ES, in 0.9.6 (2026-12)
 cmake -S "$SRC/gemrb" -B gemrb -G Ninja -DCMAKE_INSTALL_PREFIX="$BUILD/out" -DCMAKE_SKIP_RPATH=ON -DLAYOUT=home \
   -DSDL_BACKEND=SDL2 -DOPENGL_BACKEND=None -DDISABLE_VIDEOCORE=1 -DDISABLE_WERROR=1 -DUSE_LIBVLC=OFF -DUSE_SDLMIXER=OFF \
   -DPython_INCLUDE_DIR="$P/python/include" -DPython_LIBRARY="$P/python/lib/libpython3.9.so" \
@@ -90,7 +90,7 @@ cmake -S "$SRC/gemrb" -B gemrb -G Ninja -DCMAKE_INSTALL_PREFIX="$BUILD/out" -DCM
 cmake --build gemrb --target install
 cp out/gemrb "$PORT/"
 cp -r out/{plugins,GUIScripts,override,unhardcoded} "$PORT/"
-cp out/libgemrb_core.so.0.9.5 "$PORT/libs/"
+cp out/libgemrb_core.so.0.9.6 "$PORT/libs/"
 
 # The on-screen keyboard
 cmake -S "$SRC/omniosk" -B omniosk -G Ninja -DOMNI_BUILD_TESTS=OFF -DOMNI_BUILD_EVDEV=OFF
