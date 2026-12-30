@@ -15,6 +15,7 @@ FullScreen=1
 # gptokeyb2 turns the controls into a mouse and keyboard, except the right stick: that scrolls
 GamepadSupport=2
 
-GUIEnhancements=15
+# Without 8: that stops scrolling when the window loses the pointer, and ROCKNIX takes that away after a second
+GUIEnhancements=7
 #DrawFPS=1
 #SkipIntroVideos=1
