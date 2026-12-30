@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jacob <kloptops@gmail.com>
+Date: Wed, 30 Dec 2026 19:59:17 +0800
+Subject: [PATCH] Actor::GetMaxEncumbrance: look for encmod.2da only once
+
+Most games don't have it, and a table that's missing isn't remembered. So
+all resource folders were searched for it for every actor on every tick.
+On a RK3326 handheld that took three quarters of the time: bg1 ran at 15
+fps, and at 70 when paused.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gemrb/core/Scriptable/Actor.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/gemrb/core/Scriptable/Actor.cpp b/gemrb/core/Scriptable/Actor.cpp
+index 99c361a1a..3f429e77a 100644
+--- a/gemrb/core/Scriptable/Actor.cpp
++++ b/gemrb/core/Scriptable/Actor.cpp
+@@ -10439,7 +10439,7 @@ bool Actor::HasSpellState(ieDword spellstate) const
+ int Actor::GetMaxEncumbrance() const
+ {
+ 	int max = core->GetStrengthBonus(3, GetStat(IE_STR), GetStat(IE_STREXTRA));
+-	AutoTable encMod = gamedata->LoadTable("encmod", true);
++	static AutoTable encMod = gamedata->LoadTable("encmod", true);
+ 	if (encMod) {
+ 		ieDword kit = GetStat(IE_KIT);
+ 		int mod = encMod->QueryFieldSigned<int>(GetKitName(kit), "ENCUMBRANCE_MOD_PERCENT");
