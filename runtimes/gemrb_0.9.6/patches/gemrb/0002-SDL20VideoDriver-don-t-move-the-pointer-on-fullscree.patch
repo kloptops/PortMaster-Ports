@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jacob <kloptops@gmail.com>
+Date: Wed, 30 Dec 2026 18:05:58 +0800
+Subject: [PATCH] SDL20VideoDriver: don't move the pointer on fullscreen
+ switches in Wayland
+
+Wayland programs can't do that. SDL emulates it by locking the pointer when
+the cursor is hidden, and from then on clicks arrive where it was locked:
+with FullScreen=1 no button could be pressed any more.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gemrb/plugins/SDLVideo/SDL20Video.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/gemrb/plugins/SDLVideo/SDL20Video.cpp b/gemrb/plugins/SDLVideo/SDL20Video.cpp
+index c3f803147..c3a1daeef 100644
+--- a/gemrb/plugins/SDLVideo/SDL20Video.cpp
++++ b/gemrb/plugins/SDLVideo/SDL20Video.cpp
+@@ -7,6 +7,7 @@
+ #include "Interface.h"
+ 
+ #include <cmath>
++#include <cstring>
+ 
+ #ifdef USE_TRACY
+ 	#include <tracy/TracyOpenGL.hpp>
+@@ -1140,7 +1141,9 @@ bool SDL20VideoDriver::SetFullscreenMode(bool set)
+ 	SDL_GetWindowPosition(window, &winRgn.x, &winRgn.y);
+ 	SDL_GetWindowSize(window, &winRgn.w, &winRgn.h);
+ 	mouseWarpPos.Invalidate();
+-	if (renderer && set != fullscreen && winRgn.PointInside(mouse)) {
++	// Wayland programs can't move the pointer. SDL locks it instead, and then clicks arrive where it was locked
++	const bool canWarp = std::strcmp(SDL_GetCurrentVideoDriver(), "wayland") != 0;
++	if (renderer && canWarp && set != fullscreen && winRgn.PointInside(mouse)) {
+ 		mouseWarpDeadline = SDL_GetTicks() + 500;
+ 		float logicalX = 0;
+ 		float logicalY = 0;
