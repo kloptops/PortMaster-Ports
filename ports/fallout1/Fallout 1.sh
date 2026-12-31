@@ -67,8 +67,49 @@ rm -f "$DATA/font6.aaf" "$DATA/font7.aaf"
 # The game looks for fonts in its data folder
 [ -d fonts ] && cp fonts/*.aaf "$DATA/"
 
-# Translations and patches whose archive is in this folder: see README.md
-(source "$GAMEDIR/tools/addons")
+# merge FROM TO: moves a folder's contents into another. Windows doesn't care about capitals, Linux does: Text goes into
+# TEXT if that's there.
+merge() {
+  local item name there
+  mkdir -p "$2"
+  for item in "$1"/*; do
+    name="${item##*/}"
+    there=("$2"/["${name:0:1}"]"${name:1}")
+    if [ -d "$item" ]; then
+      merge "$item" "${there[0]:-$2/$name}"
+    else
+      mv -f "$item" "${there[0]:-$2/$name}"
+    fi
+  done
+}
+
+# A Korean translation, if the player put its archive here (see README.md). It goes to installed/ afterwards.
+KOREAN="$(find . -maxdepth 1 -iname '*.7z' | head -n 1)"
+if [ -n "$KOREAN" ]; then
+  pm_message "Installing the Korean translation..."
+  shopt -s nullglob nocaseglob
+  rm -rf addon
+  $ESUDO chmod a+x "$controlfolder/7zzs.$DEVICE_ARCH"
+  "$controlfolder/7zzs.$DEVICE_ARCH" x -y -bd -oaddon "$KOREAN" > /dev/null
+  # Only this game's translation has this file
+  FILES="$(find addon -type d -iname data 2> /dev/null | head -n 1)"
+  if [ -d "$FILES" ] && [ -n "$(find addon -iname fallout_font.dll)" ]; then
+    # The same pictures as in the game, in a folder that it doesn't read
+    find "$FILES" -maxdepth 1 -type d -iname art -exec rm -rf {} +
+    merge "$FILES" "$DATA"
+    # Switches the game to Korean letters
+    cp tools/korean.fnt "$DATA/"
+    mkdir -p installed
+    mv -f "$KOREAN" installed/
+  else
+    pm_message "$KOREAN isn't a Korean translation for Fallout, or not all of it was copied."
+    sleep 5
+  fi
+  rm -rf addon
+  shopt -u nullglob nocaseglob
+fi
+# With this in the port's folder (build 19), the game takes every language for Korean
+rm -f korean.fnt
 
 # Pointer speed follows the screen; without sticks, the d-pad moves the pointer
 sed -i -E "s/^(deadzone_scale|dpad_mouse_step) = .*/\1 = $((5 * WIDTH / 480))/" "$GAMEDIR/fallout1.ini"

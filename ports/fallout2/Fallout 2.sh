@@ -73,8 +73,83 @@ rm -f "$DATA/font6.aaf" "$DATA/font7.aaf"
 # The game looks for fonts in its data folder
 [ -d fonts ] && cp fonts/*.aaf "$DATA/"
 
-# Translations and patches whose archive is in this folder: see README.md
-(source "$GAMEDIR/tools/addons")
+# merge FROM TO: moves a folder's contents into another. Windows doesn't care about capitals, Linux does: Text goes into
+# TEXT if that's there.
+merge() {
+  local item name there
+  mkdir -p "$2"
+  for item in "$1"/*; do
+    name="${item##*/}"
+    there=("$2"/["${name:0:1}"]"${name:1}")
+    if [ -d "$item" ]; then
+      merge "$item" "${there[0]:-$2/$name}"
+    else
+      mv -f "$item" "${there[0]:-$2/$name}"
+    fi
+  done
+}
+
+# The Unofficial Patch and the Korean translation, if the player put their archives here (see README.md). They go to
+# installed/ afterwards.
+UPU="$(find . -maxdepth 1 -iname 'upu*.zip' | head -n 1)"
+KOREAN="$(find . -maxdepth 1 -iname '*.7z' | head -n 1)"
+if [ -n "$UPU$KOREAN" ]; then
+  shopt -s nullglob nocaseglob
+  rm -rf addon
+  mkdir -p installed
+  $ESUDO chmod a+x "$controlfolder/7zzs.$DEVICE_ARCH"
+fi
+
+if [ -n "$UPU" ]; then
+  pm_message "Installing the Unofficial Patch..."
+  "$controlfolder/7zzs.$DEVICE_ARCH" x -y -bd -oaddon "$UPU" > /dev/null
+  if [ -f addon/mods/upu.dat ] && [ -f addon/mods_order.txt ]; then
+    merge addon/mods mods
+    mv -f addon/mods_order.txt mods/
+    # Its scripts read settings from this
+    mv -f addon/ddraw.ini .
+    merge addon/data "$DATA"
+    mv -f "$UPU" installed/
+  else
+    pm_message "$UPU isn't the Unofficial Patch, or not all of it was copied."
+    sleep 5
+  fi
+  rm -rf addon
+fi
+
+if [ -n "$KOREAN" ] && [ ! -f mods/upu.dat ]; then
+  pm_message "The Korean translation needs the Unofficial Patch: put upu_v35.zip in ports/fallout2 too."
+  sleep 5
+elif [ -n "$KOREAN" ]; then
+  pm_message "Installing the Korean translation..."
+  "$controlfolder/7zzs.$DEVICE_ARCH" x -y -bd -oaddon "$KOREAN" > /dev/null
+  # Only this game's translation has this file
+  FILES="$(find addon -type d -iname data 2> /dev/null | head -n 1)"
+  if [ -d "$FILES" ] && [ -n "$(find addon -iname fallout2font.dll)" ]; then
+    # Its main and game menu have the words in the picture. The game draws them itself: save, load, preferences, quit, done
+    find "$FILES" \( -iname mainmenu.frm -o -iname opbase.frm -o -iname opbtnoff.frm -o -iname opbtnon.frm \) -delete
+    LC_ALL=C sed -i -e 's/^{0}{}{ *}/{0}{}{\xc0\xfa\xc0\xe5\xc7\xcf\xb1\xe2}/' \
+      -e 's/^{1}{}{ *}/{1}{}{\xba\xd2\xb7\xaf\xbf\xc0\xb1\xe2}/' -e 's/^{2}{}{ *}/{2}{}{\xc8\xaf\xb0\xe6\xbc\xb3\xc1\xa4}/' \
+      -e 's/^{3}{}{ *}/{3}{}{\xb0\xd4\xc0\xd3\xc1\xbe\xb7\xe1}/' -e 's/^{4}{}{ *}/{4}{}{\xbf\xcf\xb7\xe1}/' \
+      "$(find "$FILES" -iname options.msg | head -n 1)"
+    merge "$FILES" "$DATA"
+    # Switches the game to Korean letters
+    cp tools/korean.fnt "$DATA/"
+    sed -i '/^language=/d' fallout2.cfg
+    grep -q '^\[system\]' fallout2.cfg || printf '\n[system]\n' >> fallout2.cfg
+    # The wide inventory and barter windows have English pictures, the normal ones have the translators'
+    sed -i -e 's/^\[system\].*/[system]\nlanguage=korean/' -e 's/^inventory_columns=.*/inventory_columns=1/' \
+      -e 's/^expand_barter_window=.*/expand_barter_window=0/' fallout2.cfg
+    mv -f "$KOREAN" installed/
+  else
+    pm_message "$KOREAN isn't a Korean translation for Fallout 2, or not all of it was copied."
+    sleep 5
+  fi
+  rm -rf addon
+fi
+shopt -u nullglob nocaseglob
+# With this in the port's folder (build 19), the game takes every language for Korean
+rm -f korean.fnt
 
 # Pointer speed follows the screen; without sticks, the d-pad moves the pointer
 sed -i -E "s/^(deadzone_scale|dpad_mouse_step) = .*/\1 = $((5 * WIDTH / 480))/" "$GAMEDIR/fallout2.ini"
