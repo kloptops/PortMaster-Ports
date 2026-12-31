@@ -80,6 +80,7 @@ merge() {
   mkdir -p "$2"
   for item in "$1"/*; do
     name="${item##*/}"
+    # The same name in the other folder, in any capitals (nocaseglob below), or nothing (nullglob)
     there=("$2"/["${name:0:1}"]"${name:1}")
     if [ -d "$item" ]; then
       merge "$item" "${there[0]:-$2/$name}"
@@ -94,6 +95,7 @@ merge() {
 UPU="$(find . -maxdepth 1 -iname 'upu*.zip' | head -n 1)"
 KOREAN="$(find . -maxdepth 1 -iname '*.7z' | head -n 1)"
 if [ -n "$UPU$KOREAN" ]; then
+  # For merge; and start without leftovers of an install that was cut off
   shopt -s nullglob nocaseglob
   rm -rf addon
   mkdir -p installed
@@ -104,10 +106,12 @@ if [ -n "$UPU" ]; then
   pm_message "Installing the Unofficial Patch..."
   "$controlfolder/7zzs.$DEVICE_ARCH" x -y -bd -oaddon "$UPU" > /dev/null
   if [ -f addon/mods/upu.dat ] && [ -f addon/mods_order.txt ]; then
+    # The patch itself, and the list of what to load
     merge addon/mods mods
     mv -f addon/mods_order.txt mods/
     # Its scripts read settings from this
     mv -f addon/ddraw.ini .
+    # Then its loose files; the zip goes out of the way, so that the next start doesn't do it again
     merge addon/data "$DATA"
     mv -f "$UPU" installed/
   else
@@ -123,6 +127,8 @@ if [ -n "$KOREAN" ] && [ ! -f mods/upu.dat ]; then
 elif [ -n "$KOREAN" ]; then
   pm_message "Installing the Korean translation..."
   "$controlfolder/7zzs.$DEVICE_ARCH" x -y -bd -oaddon "$KOREAN" > /dev/null
+  # Some of its files are read-only, and couldn't be replaced later
+  chmod -R u+w addon 2> /dev/null
   # Only this game's translation has this file
   FILES="$(find addon -type d -iname data 2> /dev/null | head -n 1)"
   if [ -d "$FILES" ] && [ -n "$(find addon -iname fallout2font.dll)" ]; then
@@ -132,14 +138,17 @@ elif [ -n "$KOREAN" ]; then
       -e 's/^{1}{}{ *}/{1}{}{\xba\xd2\xb7\xaf\xbf\xc0\xb1\xe2}/' -e 's/^{2}{}{ *}/{2}{}{\xc8\xaf\xb0\xe6\xbc\xb3\xc1\xa4}/' \
       -e 's/^{3}{}{ *}/{3}{}{\xb0\xd4\xc0\xd3\xc1\xbe\xb7\xe1}/' -e 's/^{4}{}{ *}/{4}{}{\xbf\xcf\xb7\xe1}/' \
       "$(find "$FILES" -iname options.msg | head -n 1)"
+    # The translated text and pictures
     merge "$FILES" "$DATA"
     # Switches the game to Korean letters
     cp tools/korean.fnt "$DATA/"
+    # Choose the Korean text in the settings
     sed -i '/^language=/d' fallout2.cfg
     grep -q '^\[system\]' fallout2.cfg || printf '\n[system]\n' >> fallout2.cfg
     # The wide inventory and barter windows have English pictures, the normal ones have the translators'
     sed -i -e 's/^\[system\].*/[system]\nlanguage=korean/' -e 's/^inventory_columns=.*/inventory_columns=1/' \
       -e 's/^expand_barter_window=.*/expand_barter_window=0/' fallout2.cfg
+    # Done, so not again on the next start
     mv -f "$KOREAN" installed/
   else
     pm_message "$KOREAN isn't a Korean translation for Fallout 2, or not all of it was copied."
@@ -147,6 +156,7 @@ elif [ -n "$KOREAN" ]; then
   fi
   rm -rf addon
 fi
+# Back to normal file name matching
 shopt -u nullglob nocaseglob
 # With this in the port's folder (build 19), the game takes every language for Korean
 rm -f korean.fnt

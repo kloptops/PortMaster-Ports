@@ -74,6 +74,7 @@ merge() {
   mkdir -p "$2"
   for item in "$1"/*; do
     name="${item##*/}"
+    # The same name in the other folder, in any capitals (nocaseglob below), or nothing (nullglob)
     there=("$2"/["${name:0:1}"]"${name:1}")
     if [ -d "$item" ]; then
       merge "$item" "${there[0]:-$2/$name}"
@@ -87,24 +88,30 @@ merge() {
 KOREAN="$(find . -maxdepth 1 -iname '*.7z' | head -n 1)"
 if [ -n "$KOREAN" ]; then
   pm_message "Installing the Korean translation..."
+  # For merge; and start without leftovers of an install that was cut off
   shopt -s nullglob nocaseglob
   rm -rf addon
   $ESUDO chmod a+x "$controlfolder/7zzs.$DEVICE_ARCH"
   "$controlfolder/7zzs.$DEVICE_ARCH" x -y -bd -oaddon "$KOREAN" > /dev/null
+  # Some of its files are read-only, and couldn't be replaced later
+  chmod -R u+w addon 2> /dev/null
   # Only this game's translation has this file
   FILES="$(find addon -type d -iname data 2> /dev/null | head -n 1)"
   if [ -d "$FILES" ] && [ -n "$(find addon -iname fallout_font.dll)" ]; then
     # The same pictures as in the game, in a folder that it doesn't read
     find "$FILES" -maxdepth 1 -type d -iname art -exec rm -rf {} +
+    # The translated text and pictures
     merge "$FILES" "$DATA"
     # Switches the game to Korean letters
     cp tools/korean.fnt "$DATA/"
+    # Done: out of the way, so that the next start doesn't do it again
     mkdir -p installed
     mv -f "$KOREAN" installed/
   else
     pm_message "$KOREAN isn't a Korean translation for Fallout, or not all of it was copied."
     sleep 5
   fi
+  # Clean up, and back to normal file name matching
   rm -rf addon
   shopt -u nullglob nocaseglob
 fi
