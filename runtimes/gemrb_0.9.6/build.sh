@@ -90,7 +90,7 @@ cmake -S "$SRC/gemrb" -B gemrb -G Ninja -DCMAKE_INSTALL_PREFIX="$BUILD/out" -DCM
 cmake --build gemrb --target install
 cp out/gemrb "$PORT/"
 cp -r out/{plugins,GUIScripts,override,unhardcoded} "$PORT/"
-cp out/libgemrb_core.so.0.9.6 "$PORT/libs/"
+cp out/libgemrb_core.so.0.9.6.1 "$PORT/libs/"
 
 # The on-screen keyboard
 cmake -S "$SRC/omniosk" -B omniosk -G Ninja -DOMNI_BUILD_TESTS=OFF -DOMNI_BUILD_EVDEV=OFF
