@@ -1,0 +1,21 @@
+No new renderer when the window changes size: SDL scales the picture by itself.
+On some handhelds (R36 Ultra X, dArkOS4Clone) making one changes the size again. That never ended, so the screen went dark
+right after every picture.
+
+diff --git a/src/svga.cc b/src/svga.cc
+index b41c167..cc78259 100644
+--- a/src/svga.cc
++++ b/src/svga.cc
+@@ -635,7 +635,11 @@ void handleRenderDeviceReset()
+ 
+ void handleWindowSizeChanged()
+ {
+-    handleRenderDeviceReset();
++    // SDL scales the picture to the new size by itself (SDL_RenderSetLogicalSize). A new renderer isn't needed, and on
++    // some handhelds making one changes the size again: that never ends, and the screen stays dark.
++    if (gSdlRenderer == nullptr) {
++        handleRenderDeviceReset();
++    }
+     if (gSdlRenderer != nullptr) {
+         windowRefreshAll(&_scr_size);
+     }
