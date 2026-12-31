@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jacob <kloptops@gmail.com>
+Date: Wed, 30 Dec 2026 18:28:25 +0800
+Subject: [PATCH] Leave the system's pointer alone
+
+ImGui shows it while the keyboard is open and never hides it again, so games
+that draw their own had two from then on.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ src/imgui_bridge.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/imgui_bridge.cpp b/src/imgui_bridge.cpp
+index f51d389..f7db82f 100644
+--- a/src/imgui_bridge.cpp
++++ b/src/imgui_bridge.cpp
+@@ -55,6 +55,7 @@ extern "C" int omni_imgui_gl_begin(SDL_Window *window, OmniRuntime *runtime)
+         glsl_version = major >= 3 ? "#version 300 es" : "#version 100";
+         IMGUI_CHECKVERSION();
+         ImGui::CreateContext();
++        ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange; /* the game decides if there's a pointer */
+         ImGui::StyleColorsDark();
+         configure_font(runtime->config);
+         if (!ImGui_ImplSDL2_InitForOpenGL(window, runtime->context) ||
+@@ -116,6 +117,7 @@ extern "C" int omni_imgui_renderer_begin(SDL_Renderer *renderer, OmniRuntime *ru
+     if (!renderer_ready) {
+         IMGUI_CHECKVERSION();
+         ImGui::CreateContext();
++        ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange; /* the game decides if there's a pointer */
+         ImGui::StyleColorsDark();
+         configure_font(runtime->config);
+         if (!ImGui_ImplSDL2_InitForSDLRenderer(runtime->window, renderer) ||
