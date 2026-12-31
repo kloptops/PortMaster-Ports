@@ -3,7 +3,8 @@
 Thanks to [Alex Batalov](https://github.com/alexbatalov) and the contributors of [Fallout Community Edition](https://github.com/alexbatalov/fallout1-ce), and
 [BinaryCounter](https://github.com/binarycounter/OmniOSK) for the on-screen keyboard, and
 [zakirullin](https://github.com/zakirullin) for the idea of larger fonts for handhelds, and
-[Vitális Sándor](https://github.com/Sasabmeg/fallout-classic-dialog-font) for the Fallout Classic Dialog font.
+[Vitális Sándor](https://github.com/Sasabmeg/fallout-classic-dialog-font) for the Fallout Classic Dialog font, and
+[Galmuri](https://github.com/quiple/galmuri) by Lee Minseo for the Korean one.
 
 Buy Fallout on GOG, download the offline installer for Windows (setup_fallout_...exe) and copy it to `ports/fallout1`. It's unpacked on the first start. Or copy `master.dat`, `critter.dat` and `data` there from an installed game.
 
@@ -11,6 +12,14 @@ Saves are in `ports/fallout1/data/savegame`. Saves and files from older versions
 
 Conversations, messages and floating text use a larger version of the game's font. For the original size, or to play in a
 language that isn't Western European, delete `ports/fallout1/fonts`.
+
+### 한국어 / Korean
+
+Download the Korean translation from [this page](https://blog.naver.com/coco_tiger/221174750120) (the vvOmega version is the more complete one) and copy
+the `.7z` file to `ports/fallout1`, next to the game. It's installed on the next start. Thanks to the
+[Fallout 1 translation team](https://cafe.naver.com/fpfallout1): Da카포, 솔닢, BYOND, 묵지캄, 맥심더솔져 and SP.
+
+한글 패치 `.7z` 파일을 `ports/fallout1` 폴더에 넣고 게임을 시작하면 자동으로 설치됩니다.
 
 ## Controls
 

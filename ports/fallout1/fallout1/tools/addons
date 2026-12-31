@@ -1,0 +1,109 @@
+#!/bin/bash
+# Installs add-ons whose archive is in the port's folder, on the next start: the Korean translations of both games,
+# and for Fallout 2 the Unofficial Patch (UPU), which its Korean translation is made for.
+# Installed archives go to installed/. The launch script runs this in a subshell, with GAMEDIR and DATA set.
+WORK="$GAMEDIR/.addon"
+SEVENZIP="$controlfolder/7zzs.$DEVICE_ARCH"
+# What tells this game's Korean translation from the other's
+FONT=fallout_font.dll
+[ -f "$GAMEDIR/fallout2.cfg" ] && FONT=fallout2font.dll
+cd "$GAMEDIR" || exit 1
+
+shopt -s nullglob nocaseglob
+ARCHIVES=(*.7z *.zip)
+[ ${#ARCHIVES[@]} -gt 0 ] || exit 0
+if [ ! -f "$SEVENZIP" ]; then
+  echo "No 7-Zip in PortMaster: update it to install ${ARCHIVES[*]}"
+  exit 1
+fi
+$ESUDO chmod a+x "$SEVENZIP"
+
+# merge FROM TO: moves a folder's contents into another. Windows doesn't care about capitals, Linux does: DATA/Text goes
+# into data/text if that's there.
+merge() {
+  local from="$1" to="$2" item name
+  local -A there=()
+  mkdir -p "$to"
+  for item in "$to"/*; do
+    name="${item##*/}"
+    there["${name,,}"]="$name"
+  done
+  for item in "$from"/*; do
+    name="${item##*/}"
+    if [ -d "$item" ]; then
+      merge "$item" "$to/${there[${name,,}]:-$name}"
+    else
+      [ -n "${there[${name,,}]}" ] && rm -f "$to/${there[${name,,}]}"
+      mv -f "$item" "$to/$name"
+    fi
+  done
+}
+
+# unpack ARCHIVE FILE: unpacks it and sets ROOT to the folder with that file
+unpack() {
+  rm -rf "$WORK"
+  "$SEVENZIP" x -y -bd -o"$WORK" "$1" > /dev/null || { echo "$1 can't be unpacked: is it complete?"; rm -rf "$WORK"; return 1; }
+  ROOT="$(dirname "$(find "$WORK" -iname "$2" | head -n 1)")"
+}
+
+installed() {
+  rm -rf "$WORK"
+  mkdir -p installed
+  mv -f "$1" installed/
+  echo "Installed $1"
+}
+
+folder() { # the folder with this name in another one, whatever its capitals
+  find "$1" -maxdepth 1 -type d -iname "$2" | head -n 1
+}
+
+KOREAN=
+for archive in "${ARCHIVES[@]}"; do
+  files="$("$SEVENZIP" l "$archive")"
+  if grep -qi 'mods[/\\]upu\.dat' <<< "$files" && [ -f fallout2.cfg ]; then
+    pm_message "Installing the Unofficial Patch..."
+    unpack "$archive" mods_order.txt || continue
+    merge "$ROOT/mods" "$GAMEDIR/mods"
+    mv -f "$ROOT/mods_order.txt" "$GAMEDIR/mods/"
+    mv -f "$ROOT/ddraw.ini" "$GAMEDIR/" # its scripts read settings from it
+    patch="$(folder "$ROOT" data)"
+    [ -n "$patch" ] && merge "$patch" "$DATA"
+    installed "$archive"
+  elif grep -qiF "$FONT" <<< "$files"; then
+    KOREAN="$archive"
+  fi
+done
+
+if [ -n "$KOREAN" ]; then
+  if [ -f fallout2.cfg ] && [ ! -f mods/upu.dat ]; then
+    pm_message "The Korean translation needs the Unofficial Patch: put upu_v35.zip in ports/fallout2 too (see README.md)."
+    sleep 8
+    exit 1
+  fi
+  pm_message "Installing the Korean translation..."
+  unpack "$KOREAN" "$FONT" || exit 1
+  patch="$(folder "$ROOT" data)"
+  if [ -f fallout2.cfg ]; then
+    # Their main menu and game menu have the text in the picture. The game draws its own buttons, with these words.
+    find "$patch" \( -iname mainmenu.frm -o -iname opbase.frm -o -iname opbtnoff.frm -o -iname opbtnon.frm -o -iname desktop.ini \) -delete
+    menu="$(find "$patch" -iname options.msg | head -n 1)"
+    number=0
+    for text in '\xc0\xfa\xc0\xe5\xc7\xcf\xb1\xe2' '\xba\xd2\xb7\xaf\xbf\xc0\xb1\xe2' '\xc8\xaf\xb0\xe6\xbc\xb3\xc1\xa4' \
+      '\xb0\xd4\xc0\xd3\xc1\xbe\xb7\xe1' '\xbf\xcf\xb7\xe1'; do # save, load, preferences, quit, done
+      LC_ALL=C sed -i "s/^{$number}{}{ *}/{$number}{}{$text}/" "$menu"
+      number=$((number + 1))
+    done
+    sed -i '/^language=/d' fallout2.cfg
+    grep -q '^\[system\]' fallout2.cfg || printf '\n[system]\n' >> fallout2.cfg
+    sed -i 's/^\[system\].*/[system]\nlanguage=korean/' fallout2.cfg
+    # The wide inventory and barter windows have English pictures, the normal ones have the translators'
+    sed -i 's/^inventory_columns=.*/inventory_columns=1/; s/^expand_barter_window=.*/expand_barter_window=0/' fallout2.cfg
+  else
+    # The same pictures as in the game, in a folder that it doesn't read
+    art="$(folder "$patch" art)"
+    [ -n "$art" ] && rm -rf "$art"
+  fi
+  merge "$patch" "$DATA"
+  cp korean.fnt "$DATA/"
+  installed "$KOREAN"
+fi

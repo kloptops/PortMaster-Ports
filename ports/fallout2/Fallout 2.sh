@@ -73,6 +73,9 @@ rm -f "$DATA/font6.aaf" "$DATA/font7.aaf"
 # The game looks for fonts in its data folder
 [ -d fonts ] && cp fonts/*.aaf "$DATA/"
 
+# Translations and patches whose archive is in this folder: see README.md
+(source "$GAMEDIR/tools/addons")
+
 # Pointer speed follows the screen; without sticks, the d-pad moves the pointer
 sed -i -E "s/^(deadzone_scale|dpad_mouse_step) = .*/\1 = $((5 * WIDTH / 480))/" "$GAMEDIR/fallout2.ini"
 # nosticks.ini goes on top of the normal controls

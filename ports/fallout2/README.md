@@ -3,7 +3,8 @@
 Thanks to [Alex Batalov](https://github.com/alexbatalov) and the contributors of [Fallout 2 Community Edition](https://github.com/fallout2-ce/fallout2-ce), Orson for the first version of this port, and
 [BinaryCounter](https://github.com/binarycounter/OmniOSK) for the on-screen keyboard, and
 [zakirullin](https://github.com/zakirullin) for the idea of larger fonts for handhelds, and
-[Vitális Sándor](https://github.com/Sasabmeg/fallout-classic-dialog-font) for the Fallout Classic Dialog font.
+[Vitális Sándor](https://github.com/Sasabmeg/fallout-classic-dialog-font) for the Fallout Classic Dialog font, and
+[Galmuri](https://github.com/quiple/galmuri) by Lee Minseo for the Korean one.
 
 Buy Fallout 2 on GOG, download the offline installer for Windows (setup_fallout2_...exe) and copy it to `ports/fallout2`. It's unpacked on the first start. Or copy `master.dat`, `critter.dat`, `patch000.dat`, `data` and `sound` there from an installed game.
 
@@ -11,6 +12,17 @@ Saves are in `ports/fallout2/data/savegame`. Saves and files from older versions
 
 Conversations, messages and floating text use a larger version of the game's font. For the original size, or to play in a
 language that isn't Western European, delete `ports/fallout2/fonts`.
+
+### Unofficial Patch and 한국어 / Korean
+
+Copy these to `ports/fallout2`, next to the game. They're installed on the next start. Start a new game afterwards.
+
+1. The [Unofficial Patch](https://github.com/BGforgeNet/Fallout2_Unofficial_Patch/releases) (`upu_v35.zip`): fixes for the game, and the Korean translation needs it.
+2. For Korean, also the `.7z` file from [this page](https://m.cafe.daum.net/fallout/6G87/203).
+
+UPU(`upu_v35.zip`)와 한글 패치 `.7z` 파일을 `ports/fallout2` 폴더에 넣고 게임을 시작하면 자동으로 설치됩니다. 새 게임으로 시작하세요.
+
+Back to English: change `language=korean` in `fallout2.cfg` to `language=english`.
 
 ## Controls
 
