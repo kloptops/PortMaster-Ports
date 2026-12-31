@@ -8,6 +8,8 @@ SEVENZIP="$controlfolder/7zzs.$DEVICE_ARCH"
 FONT=fallout_font.dll
 [ -f "$GAMEDIR/fallout2.cfg" ] && FONT=fallout2font.dll
 cd "$GAMEDIR" || exit 1
+# The game also finds it here, and then takes every text for Korean. Build 19 had it here.
+rm -f korean.fnt
 
 shopt -s nullglob nocaseglob
 ARCHIVES=(*.7z *.zip)
@@ -104,6 +106,6 @@ if [ -n "$KOREAN" ]; then
     [ -n "$art" ] && rm -rf "$art"
   fi
   merge "$patch" "$DATA"
-  cp korean.fnt "$DATA/"
+  cp tools/korean.fnt "$DATA/"
   installed "$KOREAN"
 fi

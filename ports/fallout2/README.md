@@ -13,12 +13,19 @@ Saves are in `ports/fallout2/data/savegame`. Saves and files from older versions
 Conversations, messages and floating text use a larger version of the game's font. For the original size, or to play in a
 language that isn't Western European, delete `ports/fallout2/fonts`.
 
-### Unofficial Patch and 한국어 / Korean
+### Unofficial Patch (recommended)
+
+For a new game, get the [Unofficial Patch](https://github.com/BGforgeNet/Fallout2_Unofficial_Patch/releases) (`upu_v35.zip`): it fixes hundreds of bugs left in quests, scripts and text.
+Copy the zip as it is to `ports/fallout2`. It's installed on the next start.
+
+It needs a new game, so finish the one you're playing first. The port works without it too.
+
+### 한국어 / Korean
 
 Copy these to `ports/fallout2`, next to the game. They're installed on the next start. Start a new game afterwards.
 
-1. The [Unofficial Patch](https://github.com/BGforgeNet/Fallout2_Unofficial_Patch/releases) (`upu_v35.zip`): fixes for the game, and the Korean translation needs it.
-2. For Korean, also the `.7z` file from [this page](https://m.cafe.daum.net/fallout/6G87/203).
+1. The Unofficial Patch, as above: the translation is made for it.
+2. The `.7z` file from [this page](https://m.cafe.daum.net/fallout/6G87/203).
 
 UPU(`upu_v35.zip`)와 한글 패치 `.7z` 파일을 `ports/fallout2` 폴더에 넣고 게임을 시작하면 자동으로 설치됩니다. 새 게임으로 시작하세요.
 
