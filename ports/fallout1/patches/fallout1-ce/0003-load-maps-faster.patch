@@ -1,0 +1,33 @@
+Maps loaded slowly, 20 seconds on a RG353V: the screen was redrawn after every 8 KB read. fallout2-ce fixed the same in #956.
+
+diff --git a/src/game/map.cc b/src/game/map.cc
+index 737c258..6490936 100644
+--- a/src/game/map.cc
++++ b/src/game/map.cc
+@@ -915,6 +915,17 @@ int map_load_idx(int map)
+     return rc;
+ }
+ 
++// Files are read in thousands of pieces, and each redraw waits for the screen: ten a second are enough for the cursor.
++static void map_load_progress()
++{
++    static unsigned int last = 0;
++
++    if (elapsed_time(last) >= 100) {
++        last = get_time();
++        gameMouseRefreshImmediately();
++    }
++}
++
+ // 0x47471C
+ int map_load_file(DB_FILE* stream)
+ {
+@@ -927,7 +938,7 @@ int map_load_file(DB_FILE* stream)
+     partyMemberPrepLoad();
+     gmouse_disable_scrolling();
+     gmouse_set_cursor(MOUSE_CURSOR_WAIT_PLANET);
+-    db_register_callback(gameMouseRefreshImmediately, 8192);
++    db_register_callback(map_load_progress, 8192);
+     tile_disable_refresh();
+     anim_stop();
+     scr_disable();
