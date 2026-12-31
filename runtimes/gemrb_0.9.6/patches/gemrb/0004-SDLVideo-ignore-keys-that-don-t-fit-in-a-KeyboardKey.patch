@@ -1,0 +1,35 @@
+From 76afafca5543f0ed77efb7ce2c110d7fecbbc53e Mon Sep 17 00:00:00 2001
+From: Jacob <kloptops@gmail.com>
+Date: Thu, 31 Dec 2026 12:43:54 +0800
+Subject: [PATCH] SDLVideo: ignore keys that don't fit in a KeyboardKey
+
+SDL's codes for special keys have bit 30 set. Those that TranslateKeycode doesn't know were cut down to 16 bits
+and taken for other keys: volume down (0x40000081) became GEM_LEFT and scrolled the map.
+---
+ gemrb/plugins/SDLVideo/SDLVideo.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/gemrb/plugins/SDLVideo/SDLVideo.cpp b/gemrb/plugins/SDLVideo/SDLVideo.cpp
+index ec398faf6..dbb6a7505 100644
+--- a/gemrb/plugins/SDLVideo/SDLVideo.cpp
++++ b/gemrb/plugins/SDLVideo/SDLVideo.cpp
+@@ -120,6 +120,8 @@ static SDL_Keycode TranslateKeycode(SDLKey sym)
+ 		default:
+ 			break;
+ 	}
++	// The rest of SDL's special keys don't fit in a KeyboardKey: cut short, volume down would become GEM_LEFT
++	if (sym > 0xFFFF) return 0;
+ 	return sym;
+ }
+ 
+@@ -210,6 +212,7 @@ int SDLVideoDriver::ProcessEvent(const SDL_Event& event)
+ 				}
+ 			}
+ 			key = TranslateKeycode(sym);
++			if (key == 0) break;
+ 
+ 			e = EventMgr::CreateKeyEvent(key, true, modstate);
+ 			if (e.keyboard.character) {
+-- 
+2.47.3
+
