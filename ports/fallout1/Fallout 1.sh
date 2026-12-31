@@ -75,6 +75,8 @@ sed -i -E "s/^(deadzone_scale|dpad_mouse_step) = .*/\1 = $((5 * WIDTH / 480))/" 
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 
 # On-screen keyboard: opens with any text field. The keys are the ones fallout1.ini gives the d-pad, X, Y and Start.
+# Not the system's too, which SDL opens on a Steam Deck
+export SDL_ENABLE_SCREEN_KEYBOARD=0
 export OMNI_AUTO_OPEN=1 OMNI_POINTER=1 OMNI_MODE=instant OMNI_EVENT_MODE=key OMNI_LAYOUT=phone OMNI_HEIGHT=0.45
 export OMNI_UP_KEY=s OMNI_DOWN_KEY=p OMNI_LEFT_KEY=b OMNI_RIGHT_KEY=n OMNI_CHARSET_KEY=i OMNI_SHIFT_KEY=c OMNI_DISMISS_KEY=Escape
 export OMNI_PANEL_COLOR=3B3B2C OMNI_KEY_COLOR=0E170D OMNI_CLOSE_COLOR=0E170D OMNI_FOCUS_COLOR=35D41C OMNI_TEXT_COLOR=3CF01C OMNI_FOCUS_TEXT_COLOR=071206

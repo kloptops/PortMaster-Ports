@@ -90,6 +90,8 @@ export LD_LIBRARY_PATH="$gemrb_dir/libs:$LD_LIBRARY_PATH"
 export PYTHONHOME="$gemrb_dir/python"
 
 # On-screen keyboard: opens with any text field. The keys are the ones planescapetorment.ini gives the d-pad, X and Y.
+# Not the system's too, which SDL opens on a Steam Deck
+export SDL_ENABLE_SCREEN_KEYBOARD=0
 export OMNI_AUTO_OPEN=1 OMNI_POINTER=1 OMNI_MODE=instant OMNI_HEIGHT=0.45 OMNI_LAYOUT=phone
 export OMNI_UP_KEY=m OMNI_DOWN_KEY=j OMNI_LEFT_KEY=w OMNI_RIGHT_KEY=p OMNI_CHARSET_KEY=i OMNI_SHIFT_KEY=s
 export OMNI_PANEL_COLOR=2A1E18 OMNI_KEY_COLOR=54401F OMNI_CLOSE_COLOR=54401F OMNI_FOCUS_COLOR=5A3AA8 OMNI_TEXT_COLOR=E0BC62 OMNI_FOCUS_TEXT_COLOR=F4E6FF

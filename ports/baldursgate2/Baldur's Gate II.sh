@@ -90,6 +90,8 @@ export LD_LIBRARY_PATH="$gemrb_dir/libs:$LD_LIBRARY_PATH"
 export PYTHONHOME="$gemrb_dir/python"
 
 # On-screen keyboard: opens with any text field. The keys are the ones baldursgate2.ini gives the d-pad, X and Y.
+# Not the system's too, which SDL opens on a Steam Deck
+export SDL_ENABLE_SCREEN_KEYBOARD=0
 export OMNI_AUTO_OPEN=1 OMNI_POINTER=1 OMNI_MODE=instant OMNI_HEIGHT=0.45 OMNI_LAYOUT=phone
 export OMNI_UP_KEY=m OMNI_DOWN_KEY=j OMNI_LEFT_KEY=w OMNI_RIGHT_KEY=p OMNI_CHARSET_KEY=i OMNI_SHIFT_KEY=r
 export OMNI_PANEL_COLOR=4A3E2F OMNI_KEY_COLOR=2C3440 OMNI_CLOSE_COLOR=2C3440 OMNI_FOCUS_COLOR=A07A3C OMNI_TEXT_COLOR=E2D0A4 OMNI_FOCUS_TEXT_COLOR=FFF6DC
