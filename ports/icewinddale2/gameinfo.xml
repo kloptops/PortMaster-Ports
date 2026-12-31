@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Icewind Dale II.sh</path>
+    <name>Icewind Dale II</name>
+    <desc>The goblins are at the gates of Targos, and six mercenaries of your making are all that stands in their way. The last of the Infinity Engine games, with the biggest battles and the third edition D&amp;D rules.</desc>
+    <releasedate>20020827T000000</releasedate>
+    <developer>Black Isle Studios</developer>
+    <publisher>Interplay</publisher>
+    <genre>RPG</genre>
+    <image>./icewinddale2/cover.png</image>
+  </game>
+</gameList>

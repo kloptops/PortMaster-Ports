@@ -1,0 +1,3 @@
+Icewind Dale 2 Complete: setup_icewind_dale_2...exe and its .bin file
+
+Copy both here. They're unpacked on the first start, then deleted.
