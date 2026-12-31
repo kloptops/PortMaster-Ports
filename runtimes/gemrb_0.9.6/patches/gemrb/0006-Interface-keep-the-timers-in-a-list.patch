@@ -1,0 +1,36 @@
+From 2295a49cdc214f2235f91399db00ca84ad0a5d15 Mon Sep 17 00:00:00 2001
+From: Jacob <kloptops@gmail.com>
+Date: Thu, 31 Dec 2026 14:56:03 +0800
+Subject: [PATCH] Interface: keep the timers in a list
+
+Removing a timer from the middle of a deque moves the ones next to it, so TextArea and Control were left with
+pointers to freed memory. AddressSanitizer found it in a big fight in bg2: AppendText invalidated a timer that
+was gone.
+---
+ gemrb/core/Interface.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/gemrb/core/Interface.h b/gemrb/core/Interface.h
+index 89ffc3236..b70de531b 100644
+--- a/gemrb/core/Interface.h
++++ b/gemrb/core/Interface.h
+@@ -38,6 +38,7 @@
+ #include "Strings/StringConversion.h"
+ #include "Strings/StringMap.h"
+ 
++#include <list>
+ #include <string>
+ #include <unordered_map>
+ #include <vector>
+@@ -344,7 +345,7 @@ private:
+ 	/** Next Script Name */
+ 	path_t nextScript;
+ 
+-	std::deque<Timer> timers;
++	std::list<Timer> timers; // a list, because there are pointers to them
+ 	std::unique_ptr<KeyMap> keyMap;
+ 	Scriptable* CutSceneRunner = nullptr;
+ 
+-- 
+2.47.3
+
