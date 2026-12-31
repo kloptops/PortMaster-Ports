@@ -1,0 +1,17 @@
+Without sound, the game hung on a black screen: SDL_OpenAudioDevice returns 0 when it fails, not -1, and the intro
+waited for sound that never played.
+
+diff --git a/src/audio_engine.cc b/src/audio_engine.cc
+index 64f2dae..75dbb41 100644
+--- a/src/audio_engine.cc
++++ b/src/audio_engine.cc
+@@ -107,7 +107,8 @@ bool audioEngineInit()
+     desiredSpec.callback = audioEngineMixin;
+ 
+     gAudioEngineDeviceId = SDL_OpenAudioDevice(NULL, 0, &desiredSpec, &gAudioEngineSpec, SDL_AUDIO_ALLOW_ANY_CHANGE);
+-    if (gAudioEngineDeviceId == -1) {
++    if (gAudioEngineDeviceId == 0) {
++        gAudioEngineDeviceId = -1;
+         return false;
+     }
+ 
